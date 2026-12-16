@@ -25,6 +25,9 @@ jobs:
               jq -e '.description | length > 0' "chezmoi/elements/$element/element.json"
             done
           done
+      - name: Install mise
+        shell: bash
+        run: curl -fsSL https://mise.run | sh
       - name: Check mise configuration and maintenance timer
         run: |
           bash -n mise/setup.sh
