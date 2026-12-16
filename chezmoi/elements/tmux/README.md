@@ -58,7 +58,7 @@ status line は上端の 2 行である。1 行目にはウィンドウの一覧
 WSL であるかの判定は、`/proc/version` が microsoft を含むかで行う。
 
 > [!NOTE]
-> `xclip` は nix 層の tmux feature が導入する。導入するパッケージは、[Nix による構成の管理](../../../nix/docs/configuration.md) を参照。
+> 自宅の Linux と WSL2 では、[ツールの導入](../../../mise/README.md) で `xclip` を apt から導入する。
 
 ## プラグイン
 

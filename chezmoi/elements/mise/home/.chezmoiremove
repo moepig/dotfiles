@@ -1,0 +1,2 @@
+.config/systemd/user/mise-prune.timer
+.config/systemd/user/mise-prune.service

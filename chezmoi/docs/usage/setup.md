@@ -14,7 +14,7 @@
 `jq` は、element と profile の宣言を解析するために `run_chezmoi.sh` が用いる。
 
 > [!NOTE]
-> home-dev-linux と home-dev-wsl2 では、chezmoi と jq を nix 層が導入する。手順は、[セットアップ](../../../nix/docs/setup.md) を参照。
+> home-dev-linux と home-dev-wsl2 では、chezmoi と jq を mise で導入する。
 
 ## Windows での手順
 
@@ -51,7 +51,7 @@
 
 ## Linux と WSL2 での手順
 
-1. chezmoi と jq を導入する。
+1. home-dev-linux と home-dev-wsl2 では [ツールの導入](../../../mise/README.md) を済ませ、手順 3 に進む。work-wsl2 では次のコマンドで chezmoi と jq を導入する。
 
     ```bash
     sudo apt install -y jq

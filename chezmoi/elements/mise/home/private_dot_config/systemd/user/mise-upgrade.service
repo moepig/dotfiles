@@ -1,0 +1,9 @@
+[Unit]
+Description=Update global mise tools and prune unused versions
+ConditionVirtualization=wsl
+ConditionPathExists=%E/mise/config.toml
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/mise upgrade --global --no-prune --yes
+ExecStart=%h/.local/bin/mise prune --tools --yes

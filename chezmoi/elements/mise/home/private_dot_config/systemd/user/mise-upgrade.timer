@@ -1,0 +1,10 @@
+[Unit]
+Description=Update and prune mise tools after WSL startup
+ConditionVirtualization=wsl
+
+[Timer]
+OnStartupSec=0
+AccuracySec=1us
+
+[Install]
+WantedBy=timers.target
