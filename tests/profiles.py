@@ -24,7 +24,7 @@ WSL = DEV | {".config/systemd/user/mise-upgrade.service", ".config/systemd/user/
 def check(profile, expected):
     """指定した環境の設定を 2 回適用し、配置結果とグローバル設定を確認する。"""
     with TemporaryDirectory() as temp:
-        home = Path(temp)
+        home = Path(temp).resolve()
         # 実際のホームの mise 設定を親ディレクトリから読み込まないようにする。
         project_dir = home / "dotfiles"
         shutil.copytree(
@@ -34,9 +34,9 @@ def check(profile, expected):
         personal = profile.startswith("home-dev-")
         env = {k: v for k, v in os.environ.items() if not k.startswith(("MISE_", "XDG_", "GIT_"))}
         env.update(
-            HOME=temp, USERPROFILE=temp, LOCALAPPDATA=str(home / "local"),
+            HOME=str(home), USERPROFILE=str(home), LOCALAPPDATA=str(home / "local"),
             APPDATA=str(home / "AppData/Roaming"), MISE_OFFLINE="1",
-            MISE_TILDE_HOME=temp, MISE_CONFIG_DIR=str(home / ".config/mise"),
+            MISE_TILDE_HOME=str(home), MISE_CONFIG_DIR=str(home / ".config/mise"),
             MISE_STATE_DIR=str(home / "state"), MISE_CACHE_DIR=str(home / "cache"),
             MISE_DATA_DIR=str(home / "data"),
         )
