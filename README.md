@@ -30,7 +30,7 @@
 
 ## 導入
 
-Git と [mise](https://mise.jdx.dev/installing-mise.html) を PATH に置く。動作確認に使用した mise は 2026.12.9 である。mise のグローバル設定には既定の `~/.config/mise` を使う。
+Git と [mise](https://mise.jdx.dev/installing-mise.html) を PATH に置く。動作確認に使用した mise は 2026.12.19 である。mise のグローバル設定には既定の `~/.config/mise` を使う。
 
 自宅の別の端末で既に履歴を共有している場合は、初回の配置前に [手動同期の手順](#自宅の履歴と手動同期) を確認する。
 

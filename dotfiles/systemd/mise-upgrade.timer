@@ -1,5 +1,5 @@
 [Unit]
-Description=Update and prune mise tools after WSL startup
+Description=Update mise and global tools after WSL startup
 ConditionVirtualization=wsl
 
 [Timer]

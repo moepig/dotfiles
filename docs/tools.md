@@ -44,7 +44,11 @@
 
 `[settings]` の `minimum_release_age = "3d"` により、mise が新しいバージョンを選ぶ際は公開から 3 日経過したものを対象とする。導入済みのバージョンはこの設定の変更だけでは下がらない。
 
-WSL2 では [起動時の自動更新](mise.md#wsl2-での自動更新) を行う。手動で同じ更新を行うには `mise upgrade --global --no-prune --yes` を実行する。更新候補は `mise upgrade --global --dry-run` で確認できる。
+WSL2 では [起動時の自動更新](mise.md#wsl2-での自動更新) を行う。手動で更新する場合は、次のコマンドを順に実行する。開発ツールの更新候補は `mise upgrade --global --dry-run` で確認できる。
+
+```bash
+mise self-update --yes --no-plugins && mise upgrade --global --no-prune --yes
+```
 
 [tools.toml](../bootstrap/tools.toml) のバージョンを変更するか、更新済みのリポジトリを取得した後、`./bootstrap/setup.sh` を再実行する。グローバル設定はリポジトリへのリンクなので、`mise use -g` でもリポジトリの設定が変わる。
 
