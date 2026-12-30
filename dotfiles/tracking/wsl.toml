@@ -1,3 +1,0 @@
-[dotfiles]
-"~/.config/systemd/user/mise-upgrade.service" = { mode = "track" }
-"~/.config/systemd/user/mise-upgrade.timer" = { mode = "track" }

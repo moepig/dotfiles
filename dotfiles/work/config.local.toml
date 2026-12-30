@@ -1,4 +1,3 @@
 [settings]
 history.enabled = false
-history.sync = "manual"
 download_cache = false

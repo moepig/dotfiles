@@ -1,10 +1,14 @@
 [settings]
-history.sync = "manual"
+history.enabled = false
 dotfiles.root = "{{ config_root }}/dotfiles"
 
 # 環境を指定しない場合は、どのグループも配置しない。
 [bootstrap]
 dotfile_groups = []
+
+[dotfile_groups.git]
+target = "~/.config/git"
+mode = "copy"
 
 [dotfile_groups.bash]
 target = "~/.config/bash"
@@ -53,13 +57,13 @@ target = "~/.config/mise"
 mode = "copy"
 
 [dotfile_groups.home.entries]
-"~/.config/mise/config.local.toml/dotfiles" = { merge = true }
+"~/.config/mise/conf.d/moepig-dotfiles.toml" = { mode = "absent" }
+"~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }
 
 [dotfile_groups.work]
 target = "~/.config/mise"
 mode = "copy"
 
 [dotfile_groups.work.entries]
-"~/.config/mise/config.local.toml/dotfiles" = { merge = true }
 "~/.config/mise/conf.d/moepig-dotfiles.toml" = { mode = "absent" }
 "~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }

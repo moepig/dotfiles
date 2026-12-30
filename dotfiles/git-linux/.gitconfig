@@ -1,0 +1,8 @@
+[include]
+	path = ~/.config/git/common.gitconfig
+
+[credential]
+	helper =
+	helper = manager
+	credentialStore = cache
+	gitHubAuthModes = device

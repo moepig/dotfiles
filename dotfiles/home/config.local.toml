@@ -1,6 +1,5 @@
 [settings]
-history.enabled = true
-history.sync = "manual"
+history.enabled = false
 download_cache = true
 download_cache_max_size = "500MiB"
 cache_prune_age = "7d"

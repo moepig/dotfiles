@@ -1,0 +1,13 @@
+[include]
+	path = ~/.config/git/common.gitconfig
+
+[core]
+	autocrlf = false
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential

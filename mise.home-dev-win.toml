@@ -1,9 +1,5 @@
-[settings]
-history.enabled = true
-
 [bootstrap]
-dotfile_groups = ["home", "wezterm", "vscode"]
+dotfile_groups = ["home", "git", "wezterm", "vscode"]
 
 [dotfiles]
-"~/.config/mise/conf.d/moepig-dotfiles.toml" = { source = "dotfiles/tracking/desktop.toml", mode = "copy" }
-"~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }
+"~/.gitconfig" = { source = "dotfiles/git-win/.gitconfig", mode = "copy" }

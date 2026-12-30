@@ -1,0 +1,6 @@
+[include]
+	path = ~/.config/git/common.gitconfig
+
+[credential]
+	helper =
+	helper = !sh ~/.config/git/credential-manager-wsl.sh
