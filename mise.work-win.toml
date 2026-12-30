@@ -1,0 +1,8 @@
+[settings]
+history.enabled = false
+
+[bootstrap]
+dotfile_groups = ["work", "wezterm", "vscode"]
+
+[bootstrap.hooks]
+pre-dotfiles = "mise dot origin --remove"

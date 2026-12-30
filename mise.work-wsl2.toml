@@ -1,0 +1,8 @@
+[settings]
+history.enabled = false
+
+[bootstrap]
+dotfile_groups = ["work", "bash", "tmux", "codex"]
+
+[bootstrap.hooks]
+pre-dotfiles = ["mise dot origin --remove", 'bash "{{ config_root }}/bootstrap/setup.sh" --detach']

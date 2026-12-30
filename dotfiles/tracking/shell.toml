@@ -1,0 +1,10 @@
+[dotfiles]
+"~/.bashrc" = { mode = "track" }
+"~/.config/bash/dotfiles.bashrc" = { mode = "track" }
+"~/.config/bash/rc.d/10-prompt.bashrc" = { mode = "track" }
+"~/.config/bash/rc.d/20-mise.bashrc" = { mode = "track" }
+"~/.config/bash/rc.d/90-wezterm.bashrc" = { mode = "track" }
+"~/.config/tmux/tmux.conf" = { mode = "track" }
+"~/.config/tmux/copy-to-clipboard.sh" = { mode = "track" }
+"~/.config/tmux/git-pane-info.sh" = { mode = "track" }
+"~/.codex/config.toml" = { mode = "track" }

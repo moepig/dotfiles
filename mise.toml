@@ -1,0 +1,65 @@
+[settings]
+history.sync = "manual"
+dotfiles.root = "{{ config_root }}/dotfiles"
+
+# 環境を指定しない場合は、どのグループも配置しない。
+[bootstrap]
+dotfile_groups = []
+
+[dotfile_groups.bash]
+target = "~/.config/bash"
+mode = "copy"
+
+[dotfile_groups.bash.entries]
+"~/.bashrc/dotfiles" = { line = '[ -f ~/.config/bash/dotfiles.bashrc ] && . ~/.config/bash/dotfiles.bashrc' }
+
+[dotfile_groups.tmux]
+target = "~/.config/tmux"
+mode = "copy"
+
+[dotfile_groups.tmux.entries]
+"~/.config/tmux/copy-to-clipboard.sh" = { mode = "copy", permissions = "0755" }
+"~/.config/tmux/git-pane-info.sh" = { mode = "copy", permissions = "0755" }
+
+[dotfile_groups.codex]
+target = "~/.codex"
+mode = "copy"
+
+[dotfile_groups.codex.entries]
+"~/.codex/config.toml" = { permissions = "0600" }
+"~/.codex/config.toml/dotfiles" = { merge = true, permissions = "0600" }
+
+[dotfile_groups.devtools]
+target = "~/.config/bash/rc.d"
+mode = "copy"
+
+[dotfile_groups.systemd]
+target = "~/.config/systemd/user"
+mode = "copy"
+
+[dotfile_groups.wezterm]
+target = "~/.config/wezterm"
+mode = "copy"
+
+[dotfile_groups.vscode]
+target = "~/AppData/Roaming/Code/User"
+mode = "copy"
+
+[dotfile_groups.vscode.entries]
+"~/AppData/Roaming/Code/User/settings.json/dotfiles" = { merge = true, format = "jsonc" }
+
+[dotfile_groups.home]
+target = "~/.config/mise"
+mode = "copy"
+
+[dotfile_groups.home.entries]
+"~/.config/mise/config.local.toml/dotfiles" = { merge = true }
+
+[dotfile_groups.work]
+target = "~/.config/mise"
+mode = "copy"
+
+[dotfile_groups.work.entries]
+"~/.config/mise/config.local.toml/dotfiles" = { merge = true }
+"~/.config/mise/conf.d/moepig-dotfiles.toml" = { mode = "absent" }
+"~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }

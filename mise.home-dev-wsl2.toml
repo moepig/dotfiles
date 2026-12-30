@@ -1,0 +1,12 @@
+[settings]
+history.enabled = true
+
+[bootstrap]
+dotfile_groups = ["home", "bash", "tmux", "codex", "devtools", "systemd"]
+
+[bootstrap.hooks]
+post-dotfiles = ['bash "{{ config_root }}/bootstrap/shell-extras.sh"', 'bash "{{ config_root }}/bootstrap/enable-upgrade.sh"']
+
+[dotfiles]
+"~/.config/mise/conf.d/moepig-dotfiles.toml" = { source = "dotfiles/tracking/shell.toml", mode = "copy" }
+"~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { source = "dotfiles/tracking/wsl.toml", mode = "copy" }

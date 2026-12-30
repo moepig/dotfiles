@@ -1,0 +1,9 @@
+[settings]
+history.enabled = true
+
+[bootstrap]
+dotfile_groups = ["home", "wezterm", "vscode"]
+
+[dotfiles]
+"~/.config/mise/conf.d/moepig-dotfiles.toml" = { source = "dotfiles/tracking/desktop.toml", mode = "copy" }
+"~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }

@@ -1,0 +1,16 @@
+[tools]
+go = "1.27"
+node = "lts"
+python = "3.15"
+
+actionlint = "latest"
+bats = "latest"
+claude = "latest"
+codex = "latest"
+gh = "latest"
+jq = "latest"
+pre-commit = "latest"
+tmux = "latest"
+
+[settings]
+minimum_release_age = "3d"

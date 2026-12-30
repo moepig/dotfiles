@@ -1,0 +1,12 @@
+[settings]
+history.enabled = true
+
+[bootstrap]
+dotfile_groups = ["home", "bash", "tmux", "codex", "devtools"]
+
+[bootstrap.hooks]
+post-dotfiles = ['bash "{{ config_root }}/bootstrap/shell-extras.sh"']
+
+[dotfiles]
+"~/.config/mise/conf.d/moepig-dotfiles.toml" = { source = "dotfiles/tracking/shell.toml", mode = "copy" }
+"~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }

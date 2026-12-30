@@ -1,4 +1,0 @@
-{
-    "description": "仕事用マシンの Windows 環境",
-    "elements": ["wezterm", "vscode"]
-}

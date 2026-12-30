@@ -1,0 +1,3 @@
+[dotfiles]
+"~/.config/wezterm/wezterm.lua" = { mode = "track" }
+"~/AppData/Roaming/Code/User/settings.json" = { mode = "track" }

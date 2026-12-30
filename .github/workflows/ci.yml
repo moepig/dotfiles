@@ -10,27 +10,30 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check shell scripts and profile references
-        shell: bash
+      - name: Install mise on Linux
+        if: runner.os == 'Linux'
         run: |
-          git ls-files -z 'chezmoi/*.sh' '*.bashrc' | xargs -0 -n 1 bash -n
-          for profile in chezmoi/profiles/*.json; do
-            jq -e '.elements | type == "array" and length > 0 and length == (unique | length)' "$profile"
-            for element in $(jq -r '.elements[]' "$profile"); do
-              jq -e '.description | length > 0' "chezmoi/elements/$element/element.json"
-            done
-          done
-      - name: Install mise
-        shell: bash
-        run: curl -fsSL https://mise.run | sh
-      - name: Check mise configuration and maintenance timer
+          curl -fsSL https://mise.run | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install mise on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          bash -n mise/setup.sh
-          python3 -c 'import tomllib; assert tomllib.load(open("mise/config.toml", "rb"))["tools"]'
-          units=chezmoi/elements/mise/home/private_dot_config/systemd/user
-          systemd-analyze verify "$units"/mise-upgrade.{service,timer}
+          Invoke-RestMethod https://mise.run/powershell | Invoke-Expression
+          "$HOME/.local/bin" >> $env:GITHUB_PATH
+      - name: Test dotfile profiles in temporary home directories
+        run: python tests/profiles.py
+      - name: Check shell scripts, tools and systemd units
+        if: runner.os == 'Linux'
+        run: |
+          git ls-files -z '*.sh' '*.bashrc' | xargs -0 -n 1 bash -n
+          python3 -c 'import tomllib; assert tomllib.load(open("bootstrap/tools.toml", "rb"))["tools"]'
+          systemd-analyze verify dotfiles/systemd/mise-upgrade.{service,timer}
