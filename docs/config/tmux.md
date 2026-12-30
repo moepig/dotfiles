@@ -58,7 +58,7 @@ status line は上端の 2 行である。1 行目にはウィンドウの一覧
 WSL であるかの判定は、`/proc/version` が microsoft を含むかで行う。
 
 > [!NOTE]
-> 自宅の Linux と WSL2 では、[ツールの導入](tools.md) で `xclip` を apt から導入する。
+> 自宅の Linux と WSL2 では、[ツールの導入](../tools.md) で `xclip` を apt から導入する。
 
 ## プラグイン
 
@@ -70,11 +70,11 @@ WSL であるかの判定は、`/proc/version` が microsoft を含むかで行�
 | tmux-resurrect | セッションの保存と復元 |
 | tmux-continuum | tmux-resurrect の定期実行 |
 
-プラグインの取得と読み込みは TPM (tmux plugin manager) が行う。宣言は `~/.config/tmux/tmux.conf` の `@plugin` であり、末尾の `run` が TPM を起動する。tmux-continuum は tmux-resurrect の読み込みを前提とするため、宣言の順序は tmux-sensible、tmux-resurrect、tmux-continuum とする。
+プラグインの読み込みは TPM (tmux plugin manager) が行う。宣言は `~/.config/tmux/tmux.conf` の `@plugin` であり、末尾の `run` が TPM を起動する。tmux-continuum は tmux-resurrect の読み込みを前提とするため、宣言の順序は tmux-sensible、tmux-resurrect、tmux-continuum とする。
 
-自宅の Linux と WSL2 では、設定の適用後に [shell-extras.sh](../bootstrap/shell-extras.sh) が TPM を取得する。取得後は 7 日を過ぎた適用時に更新を試みる。仕事用の WSL2 ではプラグインを導入しない。TPM がある場合だけ読み込む。
+自宅の Linux と WSL2 では、`dot apply` の実行時に [shell-extras.sh](../../profiles/type_home-dev-linux/post-dotfiles/shell-extras.sh) が TPM を取得する。取得後は 7 日を過ぎてから`dot apply` を再実行すると更新を試みる。仕事用の WSL2 ではプラグインを導入しない。TPM がある場合だけ読み込む。
 
-tmux と TPM がある場合、初回および `tmux.conf` の変更後に TPM の `install_plugins` を実行する。成功時に設定ファイルの SHA-256 を記録する。
+tmux は設定の配置前に導入する。初回および `tmux.conf` の変更後に TPM の `install_plugins` を実行する。成功時に設定ファイルの SHA-256 を記録する。
 
 tmux-continuum の保存間隔は 3 分である。復元は、保存結果が `${XDG_DATA_HOME:-$HOME/.local/share}/tmux/resurrect/last` にある場合に限り有効にする。
 

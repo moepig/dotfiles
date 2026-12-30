@@ -31,9 +31,8 @@ jobs:
           "$HOME/.local/bin" >> $env:GITHUB_PATH
       - name: Test dotfile profiles in temporary home directories
         run: python tests/profiles.py
-      - name: Check shell scripts, tools and systemd units
+      - name: Check shell scripts and systemd units
         if: runner.os == 'Linux'
         run: |
           git ls-files -z '*.sh' '*.bashrc' | xargs -0 -n 1 bash -n
-          python3 -c 'import tomllib; assert tomllib.load(open("bootstrap/tools.toml", "rb"))["tools"]'
           systemd-analyze verify dotfiles/systemd/mise-upgrade.{service,timer}

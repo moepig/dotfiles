@@ -1,6 +1,5 @@
 [Unit]
-Description=Update mise and global tools after WSL startup
-ConditionVirtualization=wsl
+Description=Update mise and global tools when the user manager starts
 
 [Timer]
 OnStartupSec=0

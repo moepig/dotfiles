@@ -2,7 +2,7 @@
 
 本ドキュメントは、VS Code のユーザー設定を扱う。
 
-mise は [settings.json](../dotfiles/vscode/settings.json) のキーを適用先のファイルへ統合する。
+mise は [settings.json](../../dotfiles/vscode/settings.json) のキーを適用先のファイルへ統合する。
 
 適用先は `%APPDATA%\Code\User\settings.json` である。
 

@@ -1,9 +1,0 @@
-[bootstrap]
-dotfile_groups = ["home", "git", "bash", "tmux", "codex", "devtools", "systemd"]
-
-[bootstrap.hooks]
-post-dotfiles = ['bash "{{ config_root }}/bootstrap/shell-extras.sh"', 'bash "{{ config_root }}/bootstrap/enable-upgrade.sh"']
-
-[dotfiles]
-"~/.gitconfig" = { source = "dotfiles/git-wsl2/.gitconfig", mode = "copy" }
-"~/.config/git/credential-manager-wsl.sh" = { source = "dotfiles/git-wsl2/credential-manager-wsl.sh", mode = "copy" }

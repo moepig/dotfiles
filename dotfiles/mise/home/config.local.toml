@@ -1,6 +1,3 @@
-[tools]
-gh = "latest"
-
 [settings]
 history.enabled = false
 download_cache = true

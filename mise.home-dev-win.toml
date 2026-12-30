@@ -1,5 +1,7 @@
 [bootstrap]
-dotfile_groups = ["home", "git", "wezterm", "vscode"]
+dotfile_groups = ["mise-home", "git", "wezterm", "vscode"]
 
 [dotfiles]
+"~/.config/mise/conf.d/moepig-win.toml" = { source = "profiles/home-dev-win/mise.toml", mode = "copy" }
+"~/.config/mise/conf.d/moepig-tools.toml" = { mode = "absent" }
 "~/.gitconfig" = { source = "dotfiles/git-win/.gitconfig", mode = "copy" }

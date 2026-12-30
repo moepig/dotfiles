@@ -1,5 +1,2 @@
 [bootstrap]
-dotfile_groups = ["work", "bash", "tmux", "codex"]
-
-[bootstrap.hooks]
-pre-dotfiles = 'bash "{{ config_root }}/bootstrap/setup.sh" --detach'
+dotfile_groups = ["mise-work", "bash", "tmux", "codex"]

@@ -1,0 +1,13 @@
+[bootstrap]
+dotfile_groups = ["mise-home", "git", "bash", "tmux", "codex", "devtools", "systemd"]
+
+[bootstrap.hooks]
+post-dotfiles = [
+    'bash "{{ config_root }}/profiles/type_home-dev-linux/post-dotfiles/shell-extras.sh"',
+    'bash "{{ config_root }}/profiles/type_home-dev-linux/post-dotfiles/enable-upgrade.sh"',
+]
+
+[dotfiles]
+"~/.config/mise/conf.d/moepig-win.toml" = { mode = "absent" }
+"~/.config/mise/conf.d/moepig-tools.toml" = { source = "profiles/home-dev-linux-sub/mise.toml", mode = "copy" }
+"~/.gitconfig" = { source = "dotfiles/git-linux/.gitconfig", mode = "copy" }

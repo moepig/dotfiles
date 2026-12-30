@@ -1,8 +1,0 @@
-[bootstrap]
-dotfile_groups = ["home", "git", "bash", "tmux", "codex", "devtools"]
-
-[bootstrap.hooks]
-post-dotfiles = ['bash "{{ config_root }}/bootstrap/shell-extras.sh"']
-
-[dotfiles]
-"~/.gitconfig" = { source = "dotfiles/git-linux/.gitconfig", mode = "copy" }

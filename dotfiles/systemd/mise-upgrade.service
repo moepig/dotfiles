@@ -1,7 +1,6 @@
 [Unit]
 Description=Update mise and global tools, then prune unused tool versions
-ConditionVirtualization=wsl
-ConditionPathExists=%E/mise/config.toml
+ConditionPathExists=%E/mise/conf.d/moepig-tools.toml
 
 [Service]
 Type=oneshot

@@ -52,18 +52,22 @@ mode = "copy"
 [dotfile_groups.vscode.entries]
 "~/AppData/Roaming/Code/User/settings.json/dotfiles" = { merge = true, format = "jsonc" }
 
-[dotfile_groups.home]
+[dotfile_groups.mise-home]
+root = "mise/home"
 target = "~/.config/mise"
 mode = "copy"
 
-[dotfile_groups.home.entries]
+[dotfile_groups.mise-home.entries]
 "~/.config/mise/conf.d/moepig-dotfiles.toml" = { mode = "absent" }
 "~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }
 
-[dotfile_groups.work]
+[dotfile_groups.mise-work]
+root = "mise/work"
 target = "~/.config/mise"
 mode = "copy"
 
-[dotfile_groups.work.entries]
+[dotfile_groups.mise-work.entries]
 "~/.config/mise/conf.d/moepig-dotfiles.toml" = { mode = "absent" }
 "~/.config/mise/conf.d/moepig-dotfiles-wsl.toml" = { mode = "absent" }
+"~/.config/mise/conf.d/moepig-tools.toml" = { mode = "absent" }
+"~/.config/mise/conf.d/moepig-win.toml" = { mode = "absent" }

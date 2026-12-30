@@ -23,9 +23,14 @@ elif [[ -d "$tpm/.git" ]] && ! find "$tpm/.git" -maxdepth 1 \( -name FETCH_HEAD 
     git -C "$tpm" pull --ff-only || echo 'TPM を更新できないため、取得済みの版を使います。' >&2
 fi
 
+if ! command -v tmux >/dev/null; then
+    tmux_bin=$(mise which tmux)
+    export PATH="${tmux_bin%/*}:$PATH"
+fi
+
 # tmux.conf の変更後、導入に成功したときだけハッシュを記録する。
 stamp="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/tmux-plugins.sha256"
-if command -v tmux >/dev/null && [[ -x "$tpm/bin/install_plugins" && -f "$tmux_dir/tmux.conf" ]]; then
+if [[ -x "$tpm/bin/install_plugins" && -f "$tmux_dir/tmux.conf" ]]; then
     if [[ ! -f "$stamp" ]] || ! sha256sum --status -c "$stamp"; then
         "$tpm/bin/install_plugins"
         mkdir -p "$(dirname "$stamp")"

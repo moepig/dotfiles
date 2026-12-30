@@ -17,30 +17,10 @@ SHELL = {
     ".config/tmux/copy-to-clipboard.sh",
 }
 DESKTOP = {".config/wezterm/wezterm.lua", "AppData/Roaming/Code/User/settings.json"}
-DEV = SHELL | {".config/bash/rc.d/20-mise.bashrc"}
-WSL = DEV | {".config/systemd/user/mise-upgrade.service", ".config/systemd/user/mise-upgrade.timer"}
-
-
-def check_wsl_helper(home, env):
-    stub = home / "git.exe"
-    stub.write_text("""#!/bin/sh
-case "$*" in
-    "credential-manager --version") exit "$USE_LEGACY" ;;
-    "credential-manager get"|"credential-manager-core get")
-        grep -q '^host=example.invalid$' || exit 1
-        printf 'username=%s\\npassword=dummy\\n' "$1"
-        ;;
-    *) exit 1 ;;
-esac
-""")
-    stub.chmod(0o755)
-    for legacy, command in (("0", "credential-manager"), ("1", "credential-manager-core")):
-        result = subprocess.run(
-            ["git", "credential", "fill"], cwd=home, text=True, capture_output=True, check=True,
-            env=dict(env, PATH=f"{home}:/usr/bin:/bin", USE_LEGACY=legacy, GIT_TERMINAL_PROMPT="0"),
-            input="protocol=https\nhost=example.invalid\n\n",
-        )
-        assert f"username={command}" in result.stdout.splitlines()
+DEV = SHELL | {
+    ".config/bash/rc.d/20-mise.bashrc",
+    ".config/systemd/user/mise-upgrade.service", ".config/systemd/user/mise-upgrade.timer",
+}
 
 
 def check(profile, expected):
@@ -62,9 +42,13 @@ def check(profile, expected):
             MISE_STATE_DIR=str(home / "state"), MISE_CACHE_DIR=str(home / "cache"),
             MISE_DATA_DIR=str(home / "data"),
         )
-        # 自宅用の外部取得と systemd の操作を隔離する。
-        if personal:
-            env["MISE_NO_HOOKS"] = "1"
+        if os.name != "nt":
+            # 配置後のコマンドを記録し、外部取得や systemd の操作を避ける。
+            for command in ("mise", "bash"):
+                stub = home / command
+                stub.write_text('#!/bin/sh\necho "${0##*/} $*" >> "$HOME/hooks.log"\n')
+                stub.chmod(0o755)
+            env["PATH"] = f"{home}:{env['PATH']}"
 
         def mise(*args, project=False):
             """指定したコマンドを一時ホームまたはリポジトリで実行し、終了状態を確認して標準出力を返す。"""
@@ -86,7 +70,10 @@ def check(profile, expected):
         other.write_text("# keep\n")
         gitconfig = home / ".gitconfig"
         existing_git = "[user]\n\tname = Test\n\temail = test@example.org\n[core]\n\teditor = vim\n"
-        if profile != "home-dev-linux":
+        if profile == "home-dev-linux-wsl2":
+            (home / ".config/git").mkdir()
+            (home / ".config/git/credential-manager-wsl.sh").write_text("legacy")
+        if profile != "home-dev-linux-sub":
             gitconfig.write_text(existing_git)
         if expected == DESKTOP:
             settings = home / "AppData/Roaming/Code/User/settings.json"
@@ -105,12 +92,27 @@ def check(profile, expected):
         project_configs = {Path(c["path"]).name for c in configs if Path(c["path"]).parent == project_dir}
         assert project_configs == {"mise.toml", f"mise.{profile}.toml"}, configs
         assert mise("settings", "get", "history.enabled", project=True) == "false"
+        if personal:
+            definition = project_dir / "profiles" / profile / "mise.toml"
+            mise("-C", str(definition.parent), "trust", project=True)
+            before = json.loads(mise("-C", str(definition.parent), "config", "ls", "-J", project=True))
+            assert {t for c in before for t in c["tools"]} == set(tomllib.loads(definition.read_text())["tools"])
         mise("dot", "apply", "--yes", project=True)
         assert all(path.exists() for path in legacy)
         assert local.read_text() == initial
         assert not (home / ".config/mise/config.toml").exists()
         for _ in range(2):
             mise("-E", profile, "dot", "apply", "--yes", project=True)
+        if os.name != "nt":
+            log = home / "hooks.log"
+            hooks = []
+            if expected == DEV:
+                scripts = project_dir / "profiles/type_home-dev-linux/post-dotfiles"
+                hooks = [
+                    f"bash {scripts}/shell-extras.sh",
+                    f"bash {scripts}/enable-upgrade.sh",
+                ]
+            assert (log.read_text().splitlines() if log.exists() else []) == hooks * 2
         mise("-E", profile, "dot", "status", "--missing", project=True)
         assert not (home / ".config/mise/config.toml").exists()
         assert not (home / "data/installs").exists()
@@ -118,46 +120,69 @@ def check(profile, expected):
         common = home / ".config/git/common.gitconfig"
         gcm = home / ".config/git/credential-manager-wsl.sh"
         source_dir = project_dir / "dotfiles"
-        local_source = source_dir / ("home" if personal else "work") / "config.local.toml"
+        local_source = source_dir / "mise" / ("home" if personal else "work") / "config.local.toml"
         assert local.read_bytes() == local_source.read_bytes()
         tools = tomllib.loads(local.read_text()).get("tools", {})
-        assert tools.get("gh") == ("latest" if personal else None)
-        assert gcm.exists() == (profile == "home-dev-wsl2")
+        assert not tools
+        windows_tools = conf / "moepig-win.toml"
+        linux_tools = conf / "moepig-tools.toml"
+        assert windows_tools.exists() == (profile == "home-dev-win")
+        assert linux_tools.exists() == (expected == DEV)
+        active = {tool for c in json.loads(mise("config", "ls", "-J")) for tool in c["tools"]}
         if personal:
-            platform = profile.removeprefix("home-dev-")
+            fragment = windows_tools if expected == DESKTOP else linux_tools
+            assert fragment.read_bytes() == definition.read_bytes()
+            assert active == set(tomllib.loads(definition.read_text())["tools"])
+            if expected == DEV:
+                assert {"gh", "tmux", "go"} <= active
+                assert mise("settings", "get", "minimum_release_age") == "3d"
+            else:
+                assert active == {"gh"}
+        else:
+            assert not active
+        assert not gcm.exists()
+
+        def git_values(key):
+            return subprocess.check_output(
+                ["git", "config", "--global", "--includes", "--get-all", key],
+                cwd=home, env=env, text=True,
+            ).splitlines()
+
+        if personal:
+            if os.name != "nt":
+                stub = home / "gh"
+                stub.write_text("""#!/bin/sh
+test "$*" = "auth git-credential get" || exit 1
+printf 'username=test\\npassword=dummy\\n'
+""")
+                stub.chmod(0o755)
+            for host in ("github.com", "gist.github.com"):
+                assert git_values(f"credential.https://{host}.helper") == ["", "!gh auth git-credential"]
+                if os.name != "nt":
+                    result = subprocess.run(
+                        ["git", "credential", "fill"], cwd=home, text=True, capture_output=True, check=True,
+                        env=dict(env, PATH=f"{home}:/usr/bin:/bin", GIT_TERMINAL_PROMPT="0"),
+                        input=f"protocol=https\nhost={host}\n\n",
+                    )
+                    assert "password=dummy" in result.stdout.splitlines()
+            platform = "win" if expected == DESKTOP else "linux"
             git_source = source_dir / f"git-{platform}" / ".gitconfig"
             assert gitconfig.read_bytes() == git_source.read_bytes()
             assert common.read_bytes() == (source_dir / "git/common.gitconfig").read_bytes()
-
-            def git_values(key):
-                return subprocess.check_output(
-                    ["git", "config", "--global", "--includes", "--get-all", key],
-                    cwd=home, env=env, text=True,
-                ).splitlines()
-
             assert git_values("user.name") == ["moepig"]
             assert git_values("user.email") == ["5254984+moepig@users.noreply.github.com"]
-            if platform == "linux":
-                assert git_values("credential.helper") == ["", "manager"]
-                assert git_values("credential.credentialStore") == ["cache"]
-                assert git_values("credential.gitHubAuthModes") == ["device"]
-            elif platform == "wsl2":
-                assert git_values("credential.helper") == ["", "!sh ~/.config/git/credential-manager-wsl.sh"]
-                assert gcm.read_bytes() == (source_dir / "git-wsl2" / gcm.name).read_bytes()
-                check_wsl_helper(home, env)
-            else:
+            if platform == "win":
                 assert git_values("core.autocrlf") == ["false"]
-                for host in ("github.com", "gist.github.com"):
-                    assert git_values(f"credential.https://{host}.helper") == ["", "!gh auth git-credential"]
         else:
             assert gitconfig.read_text() == existing_git
+            assert git_values("user.name") == ["Test"]
             assert not common.exists()
         assert mise("settings", "get", "history.enabled") == "false"
         assert mise("settings", "get", "download_cache") == str(personal).lower()
         assert not any(path.exists() for path in legacy)
         assert other.read_text() == "# keep\n"
         assert not json.loads(mise("dot", "paths", "-J"))["entries"]
-        for path in WSL | DESKTOP:
+        for path in DEV | DESKTOP:
             assert (home / path).is_file() == (path in expected), path
         assert not list(home.glob(".config/*/README.md"))
         if expected == DESKTOP:
@@ -198,50 +223,23 @@ def check(profile, expected):
         if personal:
             assert mise("settings", "get", "download_cache_max_size") == "500MiB"
             assert mise("settings", "get", "cache_prune_age") == "7d"
-            env.pop("MISE_NO_HOOKS")
-            if expected != DESKTOP:
-                (local.parent / "config.toml").symlink_to(project_dir / "bootstrap/tools.toml")
             work = "work-win" if expected == DESKTOP else "work-wsl2"
             gitconfig.write_text(existing_git)
             mise("-E", work, "dot", "apply", "--yes", project=True)
             assert gitconfig.read_text() == existing_git
-            assert not (local.parent / "config.toml").is_symlink()
+            assert not windows_tools.exists() and not linux_tools.exists()
+            assert not any(c["tools"] for c in json.loads(mise("config", "ls", "-J")))
+            assert other.read_text() == "# keep\n"
             assert mise("settings", "get", "download_cache") == "false"
-            assert local.read_bytes() == (source_dir / "work/config.local.toml").read_bytes()
+            assert local.read_bytes() == (source_dir / "mise/work/config.local.toml").read_bytes()
             assert not (home / "state/history/repo.git").exists()
         print(profile, "OK")
 
 
-def check_setup():
-    """一時ホームで旧リンクの移行と解除を試し、他の設定を上書きしないことを確認する。"""
-    with TemporaryDirectory() as temp:
-        home = Path(temp)
-        config = home / ".config/mise/config.toml"
-        config.parent.mkdir(parents=True)
-        # パッケージの導入を行わず、セットアップが install を呼んだことを確認する。
-        stub = home / ".local/bin/mise"
-        stub.parent.mkdir(parents=True)
-        stub.write_text('#!/bin/sh\ntest "$1" = install && touch "$HOME/installed"\n')
-        stub.chmod(0o755)
-        setup = ROOT / "bootstrap/setup.sh"
-        env = {"HOME": temp, "PATH": "/usr/bin:/bin"}
-        config.symlink_to(ROOT / "mise/config.toml")
-        subprocess.run([setup], env=env, check=True)
-        assert config.samefile(ROOT / "bootstrap/tools.toml") and (home / "installed").exists()
-        subprocess.run([setup, "--detach"], env=env, check=True)
-        assert not config.is_symlink()
-        config.write_text("[settings]\njobs = 3\n")
-        assert subprocess.run([setup], env=env, capture_output=True).returncode != 0
-        subprocess.run([setup, "--detach"], env=env, check=True)
-        assert config.read_text() == "[settings]\njobs = 3\n"
-        print("setup OK")
-
-
 if __name__ == "__main__":
     if os.name != "nt":
-        check_setup()
-        check("home-dev-linux", DEV)
-        check("home-dev-wsl2", WSL)
+        check("home-dev-linux-sub", DEV)
+        check("home-dev-linux-wsl2", DEV)
         check("work-wsl2", SHELL)
     check("home-dev-win", DESKTOP)
     check("work-win", DESKTOP)

@@ -1,56 +1,39 @@
 # 開発ツールの導入と更新
 
-自宅の Debian 系 Linux と WSL2 では、[tools.toml](../bootstrap/tools.toml) で開発ツールのバージョンを指定する。DNS の調査に使うコマンドと X11 のクリップボード用の xclip は apt で導入する。
+開発ツールとバージョンは [Linux サブ機](../profiles/home-dev-linux-sub/mise.toml)、[WSL2](../profiles/home-dev-linux-wsl2/mise.toml)、[Windows](../profiles/home-dev-win/mise.toml) の各ファイルで指定する。Linux と WSL2 では DNS の調査に使うコマンドと X11 のクリップボード用の xclip は apt で導入する。
 
-## 導入
+## OS の準備
 
-1. WSL2 では systemd のユーザーサービスを利用できることを確認する。WSL2 で systemd が無効な場合は、`/etc/wsl.conf` の `[boot]` に `systemd=true` を設定し、Windows 側で `wsl --shutdown` を実行してから WSL2 を起動する。
+`home-dev-linux-sub` と `home-dev-linux-wsl2` では次のパッケージを用意する。mise は `~/.local/bin/mise` にインストールする。
 
-    ```bash
-    systemctl --user list-timers
-    ```
+```bash
+sudo apt update
+sudo apt install -y curl git ca-certificates xz-utils unzip dnsutils xclip
+curl -fsSL https://mise.run | sh
+export PATH="$HOME/.local/bin:$PATH"
+```
 
-2. OS パッケージと mise を導入する。
+自動更新には systemd のユーザーサービスを使う。WSL2 で systemd が無効な場合は、`/etc/wsl.conf` の `[boot]` に `systemd=true` を設定し、Windows 側で `wsl --shutdown` を実行してから WSL2 を起動する。
 
-    ```bash
-    sudo apt update
-    sudo apt install -y curl git ca-certificates xz-utils unzip dnsutils xclip
-    curl -fsSL https://mise.run | sh
-    ```
+[ツールの導入](../README.md#ツールの導入) を済ませてから、`mise dot apply` で tmux のプラグインと自動更新タイマーを設定する。新しい Bash セッションでツールが有効になる。
 
-3. リポジトリを取得する。取得済みの場合は手順 4 に進む。
+## 旧設定からの移行
 
-    ```bash
-    git clone https://github.com/moepig/dotfiles ~/src/dotfiles
-    ```
-
-4. 開発ツールを導入し、現在の Bash で有効にする。
-
-    ```bash
-    cd ~/src/dotfiles
-    "$HOME/.local/bin/mise" trust
-    ./bootstrap/setup.sh
-    eval "$("$HOME/.local/bin/mise" activate bash)"
-    mise ls
-    ```
-
-    [setup.sh](../bootstrap/setup.sh) は `~/src` と `~/work` を作成し、`~/.config/mise/config.toml` をリポジトリの設定ファイルへリンクする。旧配置の `mise/config.toml` を指すリンクは、新しい `bootstrap/tools.toml` へ張り替える。無関係なファイルやリンクがある場合は上書きせずに停止する。リポジトリを移動した場合は、古いリンクを外してから再実行する。
-
-5. [設定ファイルの配置](../README.md#設定ファイルの配置) に進む。
+`readlink ~/.config/mise/config.toml` でリンク先を確認する。このリポジトリの旧ファイル（`bootstrap/tools.toml`、`profiles/home-dev-linux/tools.toml`、`mise/config.toml`）を指している場合だけ、`unlink ~/.config/mise/config.toml` でリンクを外す。リンクを外したら、[設定ファイルを配置する](../README.md#設定ファイルの配置)。
 
 ## 更新
 
-[tools.toml](../bootstrap/tools.toml) の `[tools]` でツールごとに更新範囲を指定する。Go は 1.27 系、Python は 3.15 系、Node.js は LTS に追従する。その他の CLI は `latest` を指定する。特定のバージョンに固定する場合は `go = "1.27.5"` のように完全なバージョン番号を書く。
+各環境の `mise.toml` の `[tools]` でツールごとに更新範囲を指定する。Go は 1.27 系、Python は 3.15 系、Node.js は LTS に追従する。その他の CLI は `latest` を指定する。特定のバージョンに固定する場合は `go = "1.27.5"` のように完全なバージョン番号を書く。
 
 `[settings]` の `minimum_release_age = "3d"` により、mise が新しいバージョンを選ぶ際は公開から 3 日経過したものを対象とする。導入済みのバージョンはこの設定の変更だけでは下がらない。
 
-WSL2 では [起動時の自動更新](mise.md#wsl2-での自動更新) を行う。手動で更新する場合は、次のコマンドを順に実行する。開発ツールの更新候補は `mise upgrade --global --dry-run` で確認できる。
+Linux と WSL2 では [起動時の自動更新](config/mise.md#起動時の自動更新) を行う。手動で更新する場合は、次のコマンドを順に実行する。開発ツールの更新候補は `mise upgrade --global --dry-run` で確認できる。
 
 ```bash
 mise self-update --yes --no-plugins && mise upgrade --global --no-prune --yes
 ```
 
-[tools.toml](../bootstrap/tools.toml) のバージョンを変更するか、更新済みのリポジトリを取得した後、`./bootstrap/setup.sh` を再実行する。グローバル設定はリポジトリへのリンクなので、`mise use -g` でもリポジトリの設定が変わる。
+ツール定義を変更したら、[設定の更新](../README.md#設定の更新) 後に [配置済みの定義からツールを導入する](../README.md#配置済みの定義からツールを導入する)。`mise use -g` でホーム側の定義を変更した場合は、再適用の前に[変更を取り込む](../README.md#ホーム側の変更を取り込む)。
 
 ## Nix からの移行
 

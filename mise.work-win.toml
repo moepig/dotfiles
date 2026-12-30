@@ -1,2 +1,2 @@
 [bootstrap]
-dotfile_groups = ["work", "wezterm", "vscode"]
+dotfile_groups = ["mise-work", "wezterm", "vscode"]
