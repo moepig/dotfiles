@@ -4,11 +4,11 @@
 
 ## HTTPS 認証の準備
 
-| 環境 | 認証ヘルパー | 配置前の準備 |
+| 環境 | 認証ヘルパー | 準備 |
 | --- | --- | --- |
 | [home-dev-linux](../dotfiles/git-linux/.gitconfig) | Linux 版 Git Credential Manager (GCM) | [GCM の Linux 向け手順](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md#linux) で導入し、`git credential-manager --version` で確認する |
 | [home-dev-wsl2](../dotfiles/git-wsl2/.gitconfig) | Windows 版 GCM | Windows に [GCM 付きの Git for Windows](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/wsl.md) を導入し、WSL2 から `git.exe --version` を実行できることを確認する |
-| [home-dev-win](../dotfiles/git-win/.gitconfig) | GitHub CLI | Windows に [GitHub CLI](https://cli.github.com/) を導入し、`gh auth status` で確認する。未認証なら `gh auth login --hostname github.com --git-protocol https` を実行する |
+| [home-dev-win](../dotfiles/git-win/.gitconfig) | GitHub CLI | 設定の配置後に `mise install gh` で [GitHub CLI](https://cli.github.com/) を導入する。PATH に mise の shims を追加し、`gh auth status` で確認する。未認証なら `gh auth login --hostname github.com --git-protocol https` を実行する |
 
 Linux では GitHub の認証に[デバイスコード](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/configuration.md#credentialgithubauthmodes)を使う。端末に表示された URL を別の端末のブラウザーで開き、コードを入力する。認証情報は [Git のメモリキャッシュ](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/credstores.md#gits-built-in-credential-cache) に既定で 15 分間保持する。
 

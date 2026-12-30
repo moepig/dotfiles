@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [home-dev-linux](mise.home-dev-linux.toml) | Git、Bash、tmux、Codex、mise | mise と apt |
 | [home-dev-wsl2](mise.home-dev-wsl2.toml) | Git、Bash、tmux、Codex、mise、systemd | mise と apt、起動時の更新 |
-| [home-dev-win](mise.home-dev-win.toml) | Git、WezTerm、VS Code | なし |
+| [home-dev-win](mise.home-dev-win.toml) | Git、WezTerm、VS Code、mise | mise で GitHub CLI を管理 |
 | [work-wsl2](mise.work-wsl2.toml) | Bash、tmux、Codex | なし |
 | [work-win](mise.work-win.toml) | WezTerm、VS Code | なし |
 
@@ -32,7 +32,7 @@
 
 Git と [mise](https://mise.jdx.dev/installing-mise.html) を PATH に置く。動作確認に使用した mise は 2026.12.19 である。mise のグローバル設定には既定の `~/.config/mise` を使う。
 
-自宅用の環境では、配置前に [Git の認証ヘルパー](docs/git.md) を用意する。Linux と WSL2 は Git Credential Manager、Windows は GitHub CLI を使用する。
+自宅用の環境では [Git の認証ヘルパー](docs/git.md) を用意する。Linux と WSL2 では配置前に Git Credential Manager を用意する。Windows では配置後に GitHub CLI を導入する。
 
 自宅の Linux と WSL2 では、先に [開発ツールの導入](docs/tools.md) を行う。Windows と仕事用の WSL2 では `bootstrap/setup.sh` を実行しない。リポジトリを取得していない場合は次のコマンドで取得する。
 

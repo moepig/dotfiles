@@ -120,6 +120,8 @@ def check(profile, expected):
         source_dir = project_dir / "dotfiles"
         local_source = source_dir / ("home" if personal else "work") / "config.local.toml"
         assert local.read_bytes() == local_source.read_bytes()
+        tools = tomllib.loads(local.read_text()).get("tools", {})
+        assert tools.get("gh") == ("latest" if personal else None)
         assert gcm.exists() == (profile == "home-dev-wsl2")
         if personal:
             platform = profile.removeprefix("home-dev-")
