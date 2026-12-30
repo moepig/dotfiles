@@ -90,8 +90,11 @@ def check(profile, expected):
         paths = json.loads(mise("dot", "paths", "-J"))
         assert not paths["invalid"] and not paths["incomplete"]
         assert all(e["mode"] == "track" and e["files"] == 1 for e in paths["entries"])
-        tracked = {e["path"].replace("\\", "/") for e in paths["entries"]}
-        assert tracked == ({"~/" + p for p in expected} if personal else set()), tracked
+        tracked = set()
+        for entry in paths["entries"]:
+            path = entry["path"].replace("\\", "/")
+            tracked.add(home / path[2:] if path.startswith("~/") else Path(path))
+        assert tracked == ({home / p for p in expected} if personal else set()), tracked
         for path in WSL | DESKTOP:
             assert (home / path).is_file() == (path in expected), path
         assert not list(home.glob(".config/*/README.md"))
